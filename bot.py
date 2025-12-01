@@ -40,7 +40,7 @@ llm=ChatGroq(api_key=GROQ_API_KEY, model="llama-3.3-70b-versatile")
 tavily = TavilyClient(api_key=TAVILY_API_KEY)
 # llm = ChatGoogleGenerativeAI(use_application_default_credentials=False ,model="gemini-2.5-flash", google_api_key=GEMINI_API_KEY)
 twitter_client = tweepy.Client(
-    consumer_key="B9sef6NTbTwB5YFBDV9H10Sa2",
+    consumer_key=TWITTER_API_KEY,
     consumer_secret=TWITTER_API_SECRET,
     access_token=TWITTER_ACCESS_TOKEN,
     access_token_secret=TWITTER_ACCESS_SECRET,
