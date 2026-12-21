@@ -1,10 +1,5 @@
-tweepy
-tavily-python
-google-generativeai
-python-dotenv
-langgraph
-langchain-core
-langchain-google-genai
-schedule
-python-dotenv
-langchain-groq
+python-dotenv>=1.0,<2.0
+tavily-python>=0.5,<1.0
+langchain-core>=0.3,<2.0
+langchain-groq>=0.3,<2.0
+tweepy>=4.14,<5.0
