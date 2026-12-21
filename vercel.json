@@ -7,7 +7,7 @@
     }
   ],
   "functions": {
-    "api/cron.py": {
+    "app.py": {
       "maxDuration": 300
     }
   }

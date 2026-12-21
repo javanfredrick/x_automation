@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from api.cron import publishing_is_enabled
+from app import publishing_is_enabled
 
 
 class VercelPublishingGateTests(unittest.TestCase):

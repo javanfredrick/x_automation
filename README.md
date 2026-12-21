@@ -1,10 +1,10 @@
 # x_automation
 
-A daily Python automation that searches for recent Kenya/AI technology coverage, drafts source-grounded content, summarizes it, and can optionally publish one post to X. The bot runs as a Vercel Cron-triggered Python Function; no persistent worker is required.
+A daily Python automation that searches for recent Kenya/AI technology coverage, drafts source-grounded content, summarizes it, and can optionally publish one post to X. The bot runs as a Vercel Cron-triggered FastAPI function; no persistent worker is required.
 
-## Deployment and safety
+## Vercel deployment and safety
 
-The Vercel route `/api/cron` is included in `vercel.json` and scheduled for 04:00 UTC (07:00 East Africa Time). On the Vercel Hobby plan, daily jobs are scheduled within the selected UTC hour, not guaranteed to start at the exact minute. Vercel Functions have a maximum duration of 300 seconds on Hobby.
+The production route is `/api/cron`, scheduled for 04:00 UTC (07:00 East Africa Time) in `vercel.json`. On the Vercel Hobby plan, daily Cron jobs run within the scheduled UTC hour, not necessarily at the exact minute. The Python function is configured for the plan's 300-second maximum duration.
 
 The deployment is designed to remain **dormant by default**. The route skips work unless all three Vercel Production variables are explicitly set:
 
@@ -12,9 +12,11 @@ The deployment is designed to remain **dormant by default**. The route skips wor
 - `POST_TO_X=true`
 - `X_AUTOMATION_PUBLISH_APPROVAL=APPROVED`
 
-When publishing is enabled, the route additionally requires `Authorization: Bearer <CRON_SECRET>`. Vercel Cron supplies that header from the `CRON_SECRET` environment variable. The code rejects missing or invalid authorization. The bot publishes at most one post per invocation and intentionally does not retry an ambiguous X response to avoid duplicate posts.
+When publishing is enabled, the route additionally requires `Authorization: Bearer <CRON_SECRET>`. Vercel Cron supplies that header using the `CRON_SECRET` environment variable. The function rejects missing or invalid authorization. It publishes at most one post per invocation and intentionally does not retry an ambiguous X response to reduce duplicate-post risk.
 
-## Vercel environment configuration
+The repo has a direct Vercel source deployment because Vercel's GitHub Login Connection was not authorized. Future GitHub pushes will not auto-deploy to Vercel until the GitHub connection is authorized and the project is linked.
+
+## Vercel environment variables
 
 Add these under **Vercel Dashboard → x-automation → Settings → Environment Variables**, targeting **Production**. Do not add credential values to GitHub or commit them to the repository.
 
@@ -28,14 +30,14 @@ Sensitive credentials (store as encrypted/sensitive variables):
 - `TWITTER_ACCESS_SECRET`
 - `CRON_SECRET` — generate a random alphanumeric value of at least 32 characters; Vercel sends it as the bearer token to the cron handler.
 
-Non-secret switches (keep these false until ready for public publishing):
+Non-secret switches (leave publishing disabled until you are ready):
 
 - `BOT_ENABLED=false`
 - `POST_TO_X=false`
-- Leave `X_AUTOMATION_PUBLISH_APPROVAL` unset until explicitly approving public posts; when ready, set it to `APPROVED`.
+- `X_AUTOMATION_PUBLISH_APPROVAL=NOT_APPROVED` (change to `APPROVED` only when explicitly opting into public posts)
 - Optional: `GROQ_MODEL=llama-3.3-70b-versatile`
 
-Vercel environment-variable changes apply to new deployments, so redeploy after updating them. The Vercel Cron feature does not retry failed invocations automatically; inspect the project's Cron Logs when troubleshooting.
+Vercel environment-variable changes take effect on a new deployment, so redeploy after updating them. Vercel Cron does not automatically retry failed invocations; inspect the project's Cron Logs when troubleshooting.
 
 ## Local setup
 
