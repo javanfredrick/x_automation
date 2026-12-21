@@ -16,8 +16,8 @@ concurrency:
 jobs:
   run:
     # Deploying this workflow alone never runs the bot or publishes content.
-    # Both repository Actions variables must be explicitly set to "true".
-    if: ${{ vars.BOT_ENABLED == 'true' && vars.POST_TO_X == 'true' }}
+    # A fresh approval variable plus both enable switches are required.
+    if: ${{ vars.X_AUTOMATION_PUBLISH_APPROVAL == 'APPROVED' && vars.BOT_ENABLED == 'true' && vars.POST_TO_X == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

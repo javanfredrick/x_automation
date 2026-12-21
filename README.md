@@ -4,7 +4,7 @@ A run-once Python workflow that searches for recent Kenya/AI technology coverage
 
 ## Safety and publishing behavior
 
-The bot defaults to **dry-run**. Importing the module creates no API clients and makes no network calls. A local run only publishes when `POST_TO_X=true` and all four X credentials are present. The GitHub scheduled workflow has an additional gate: both repository Actions variables `BOT_ENABLED=true` and `POST_TO_X=true` must be set. Until then, the scheduled job is skipped.
+The bot defaults to **dry-run**. Importing the module creates no API clients and makes no network calls. A local run only publishes when `POST_TO_X=true` and all four X credentials are present. The GitHub scheduled workflow stays skipped unless the repository Actions variable `X_AUTOMATION_PUBLISH_APPROVAL=APPROVED` is newly added and both `BOT_ENABLED=true` and `POST_TO_X=true` are set.
 
 Do not add API key values to the repository. Configure these GitHub Actions **secrets** to enable generation and publishing:
 
@@ -19,9 +19,10 @@ Configure these repository Actions **variables** only when you are ready to enab
 
 - `BOT_ENABLED=true`
 - `POST_TO_X=true`
+- `X_AUTOMATION_PUBLISH_APPROVAL=APPROVED` (fresh, explicit opt-in for public posting)
 - Optional: `GROQ_MODEL=llama-3.3-70b-versatile`
 
-The workflow runs at 07:00 East Africa Time (04:00 UTC), and can also be manually dispatched. GitHub Actions does not guarantee an exact start time. `POST_TO_X` is an explicit public-publishing control; leave it unset/false to prevent publishing.
+The workflow runs at 07:00 East Africa Time (04:00 UTC), and can also be manually dispatched. GitHub Actions does not guarantee an exact start time. Leave the approval variable unset to prevent scheduled public publishing.
 
 ## Local setup
 

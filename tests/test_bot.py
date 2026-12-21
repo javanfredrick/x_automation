@@ -32,6 +32,15 @@ class FormatPostTests(unittest.TestCase):
         self.assertFalse(result.endswith("technology "[:4]))
         self.assertIn(" ", result)
 
+    def test_counts_non_latin_characters_conservatively(self):
+        result = bot.format_post("你" * 200)
+        self.assertEqual(bot._weighted_length(result), 280)
+
+    def test_counts_urls_as_x_wrapped_links(self):
+        result = bot.format_post("News https://example.org " + "word " * 20, max_length=30)
+        self.assertEqual(result, "News https://example.org")
+        self.assertLessEqual(bot._weighted_length(result), 30)
+
     def test_rejects_empty_content(self):
         with self.assertRaises(ValueError):
             bot.format_post(" \n ")

@@ -9,10 +9,11 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+import re
 import sys
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
-from typing import Any, Callable
+from typing import Any
 
 from dotenv import load_dotenv
 
@@ -155,19 +156,48 @@ def summarize_for_tweet(blog_content: str, llm: Any) -> str:
     )
 
 
+_URL_PATTERN = re.compile(r"https?://\S+", re.IGNORECASE)
+
+
+def _weighted_length(text: str) -> int:
+    """Conservative approximation of X's 280 weighted-character limit."""
+    def char_weight(value: str) -> int:
+        return sum(1 if ord(char) <= 0x10FF else 2 for char in value)
+
+    length = 0
+    position = 0
+    for match in _URL_PATTERN.finditer(text):
+        length += char_weight(text[position:match.start()]) + 23
+        position = match.end()
+    return length + char_weight(text[position:])
+
+
 def format_post(text: str, max_length: int = MAX_POST_LENGTH) -> str:
-    """Normalize and conservatively truncate a post without slicing a word in half."""
+    """Normalize and trim at word boundaries to X's weighted character limit."""
     if max_length < 1:
         raise ValueError("max_length must be positive")
     normalized = " ".join(text.split())
     if not normalized:
         raise ValueError("Refusing to publish an empty post.")
-    if len(normalized) <= max_length:
-        return normalized
-    truncated = normalized[:max_length + 1].rsplit(" ", 1)[0].rstrip(".,;:-")
-    if not truncated:
-        truncated = normalized[:max_length]
-    return truncated
+
+    selected: list[str] = []
+    for word in normalized.split():
+        candidate = " ".join([*selected, word])
+        if _weighted_length(candidate) <= max_length:
+            selected.append(word)
+        elif not selected:
+            # A single unusually long token (or unspaced CJK text) still needs safe trimming.
+            piece = ""
+            for char in word:
+                if _weighted_length(piece + char) > max_length:
+                    break
+                piece += char
+            if piece:
+                selected.append(piece)
+            break
+        else:
+            break
+    return " ".join(selected).rstrip(".,;:-")
 
 
 def publish_post(twitter_client: Any, text: str) -> dict[str, Any]:
