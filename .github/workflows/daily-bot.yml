@@ -1,9 +1,7 @@
 name: Daily X automation
 
 on:
-  schedule:
-    # 07:00 East Africa Time (UTC+3); GitHub cron uses UTC.
-    - cron: "0 4 * * *"
+  # Vercel owns the daily schedule; this workflow is manual-only to prevent duplicate runs.
   workflow_dispatch:
 
 permissions:
